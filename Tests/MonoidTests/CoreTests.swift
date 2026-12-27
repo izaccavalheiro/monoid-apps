@@ -45,7 +45,7 @@ final class CoreTests: XCTestCase {
     func testRandomIDsAreLongEnoughForTheServer() {
         let ids = (0..<100).map { _ in RandomID.make() }
         XCTAssertEqual(Set(ids).count, 100)
-        for id in ids { XCTAssertTrue(Names.matches(id, "^[0-9a-f]{32}$"), id) }
+        for id in ids { XCTAssertTrue(Pattern(#"\A[0-9a-f]{32}\z"#).matches(id), id) }
     }
 
     func testTheClockStartsAtThePhonesTime() {

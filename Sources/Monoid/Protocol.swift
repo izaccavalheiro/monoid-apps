@@ -15,14 +15,19 @@ struct AppInfo: Encodable, Equatable {
     init(device: String, os: String?, version: String?, build: String?, lang: String?) {
         self.device = device
         // The server leaves out what does not match, so it need not leave the phone.
-        self.os = AppInfo.valid(os, "^[0-9]{1,3}$")
-        self.version = AppInfo.valid(version, "^[0-9]{1,5}(\\.[0-9]{1,5}){0,3}(-[a-z]{1,10}(\\.?[0-9]{1,3})?)?$")
-        self.build = AppInfo.valid(build, "^[0-9]{1,10}(\\.[0-9]{1,5}){0,3}$")
-        self.lang = AppInfo.valid(lang?.lowercased(), "^[a-z]{2,3}$")
+        self.os = AppInfo.valid(os, AppInfo.osPattern)
+        self.version = AppInfo.valid(version, AppInfo.versionPattern)
+        self.build = AppInfo.valid(build, AppInfo.buildPattern)
+        self.lang = AppInfo.valid(lang?.lowercased(), AppInfo.langPattern)
     }
 
-    private static func valid(_ value: String?, _ pattern: String) -> String? {
-        value.flatMap { Names.matches($0, pattern) ? $0 : nil }
+    private static let osPattern = Pattern(#"\A[0-9]{1,3}\z"#)
+    private static let versionPattern = Pattern(#"\A[0-9]{1,5}(\.[0-9]{1,5}){0,3}(-[a-z]{1,10}(\.?[0-9]{1,3})?)?\z"#)
+    private static let buildPattern = Pattern(#"\A[0-9]{1,10}(\.[0-9]{1,5}){0,3}\z"#)
+    private static let langPattern = Pattern(#"\A[a-z]{2,3}\z"#)
+
+    private static func valid(_ value: String?, _ pattern: Pattern) -> String? {
+        value.flatMap { pattern.matches($0) ? $0 : nil }
     }
 }
 
