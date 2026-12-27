@@ -1,0 +1,10 @@
+[
+  { "failures": 1, "random": 0.5, "ms": 5000 },
+  { "failures": 2, "random": 0.5, "ms": 10000 },
+  { "failures": 8, "random": 0.5, "ms": 640000 },
+  { "failures": 9, "random": 0.5, "ms": 900000 },
+  { "failures": 1000, "random": 0.5, "ms": 900000 },
+  { "failures": 1, "random": 0, "ms": 4000 },
+  { "failures": 1, "random": 1, "ms": 6000 },
+  { "failures": 9, "random": 1, "ms": 1080000 }
+]

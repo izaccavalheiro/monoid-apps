@@ -1,0 +1,564 @@
+[
+  {
+    "name": "sends the first session after 30 seconds",
+    "steps": [
+      {"do": "foreground"},
+      {"expect": "nothing"},
+      {"expect": "wake", "in_s": 30},
+      {"do": "wait", "s": 29},
+      {"expect": "nothing"},
+      {"do": "wait", "s": 1},
+      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 30}]},
+      {"do": "answer", "status": 202},
+      {"expect": "nothing"},
+      {"expect": "wake", "in_s": null}
+    ]
+  },
+  {
+    "name": "names screens and events, and says on which screen an event happened",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "event", "name": "opened"},
+      {"do": "screen", "name": "Pricing"},
+      {"do": "event", "name": "purchase", "value": 9.9},
+      {"do": "screen", "name": "orders/123456"},
+      {"do": "event", "name": "cancel"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 30}, {"type": "event", "session": "A", "ago_s": 30, "name": "opened"}, {"type": "screen", "session": "A", "ago_s": 30, "name": "Pricing"}, {"type": "event", "session": "A", "ago_s": 30, "name": "purchase", "value": 9.9, "screen": "Pricing"}, {"type": "screen", "session": "A", "ago_s": 30, "name": "orders/*"}, {"type": "event", "session": "A", "ago_s": 30, "name": "cancel", "screen": "orders/*"}]}
+    ]
+  },
+  {
+    "name": "sends at 20 events without waiting",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "event", "name": "tap", "times": 18},
+      {"expect": "nothing"},
+      {"do": "event", "name": "tap"},
+      {"expect": "send", "count": 20}
+    ]
+  },
+  {
+    "name": "refused names record nothing",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "screen", "name": "ana@example.com"},
+      {"do": "event", "name": "two words"},
+      {"do": "event", "name": "total", "value": -1},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 30}]}
+    ]
+  },
+  {
+    "name": "going to the background sends at once, with the time on screen",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 10},
+      {"do": "background"},
+      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 10}, {"type": "session_time", "session": "A", "ago_s": 0, "duration_ms": 10000}]},
+      {"do": "answer", "status": 202},
+      {"expect": "nothing"}
+    ]
+  },
+  {
+    "name": "a long stretch counts as 30 minutes",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "count": 1},
+      {"do": "answer", "status": 202},
+      {"do": "wait", "s": 7200},
+      {"do": "background"},
+      {"expect": "send", "events": [{"type": "session_time", "session": "A", "ago_s": 0, "duration_ms": 1800000}]}
+    ]
+  },
+  {
+    "name": "back within 30 minutes is the same session",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "background"},
+      {"expect": "send", "count": 1},
+      {"do": "answer", "status": 202},
+      {"do": "wait", "s": 1799},
+      {"do": "foreground"},
+      {"do": "screen", "name": "Home"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "screen", "session": "A", "ago_s": 30, "name": "Home"}]}
+    ]
+  },
+  {
+    "name": "back after 30 minutes is a new session, without the old screen",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "screen", "name": "Home"},
+      {"do": "background"},
+      {"expect": "send", "count": 2},
+      {"do": "answer", "status": 202},
+      {"do": "wait", "s": 1800},
+      {"do": "foreground"},
+      {"do": "event", "name": "tap"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "session_start", "session": "B", "ago_s": 30}, {"type": "event", "session": "B", "ago_s": 30, "name": "tap"}]}
+    ]
+  },
+  {
+    "name": "a session goes on over midnight",
+    "steps": [
+      {"do": "wait", "s": 82800},
+      {"do": "foreground"},
+      {"do": "wait", "s": 7200},
+      {"expect": "send", "count": 1},
+      {"do": "answer", "status": 202},
+      {"do": "screen", "name": "Late"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "screen", "session": "A", "ago_s": 30, "name": "Late"}]}
+    ]
+  },
+  {
+    "name": "a launch in the background is no session until the app is on screen",
+    "steps": [
+      {"do": "event", "name": "push_received"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "event", "session": "A", "ago_s": 30, "name": "push_received"}]},
+      {"do": "answer", "status": 202},
+      {"do": "wait", "s": 60},
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 30}]}
+    ]
+  },
+  {
+    "name": "tries again after 5, 10 and 20 seconds with the same batch, and starts over after a success",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 30}], "batch": "1"},
+      {"do": "answer", "status": null},
+      {"expect": "nothing"},
+      {"expect": "wake", "in_s": 5},
+      {"do": "wait", "s": 5},
+      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 35}], "batch": "1"},
+      {"do": "answer", "status": 503},
+      {"expect": "wake", "in_s": 10},
+      {"do": "wait", "s": 10},
+      {"expect": "send", "batch": "1", "count": 1},
+      {"do": "answer", "status": 500},
+      {"expect": "wake", "in_s": 20},
+      {"do": "wait", "s": 20},
+      {"expect": "send", "batch": "1", "count": 1},
+      {"do": "answer", "status": 202},
+      {"expect": "nothing"},
+      {"do": "screen", "name": "Home"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "batch": "2", "count": 1},
+      {"do": "answer", "status": null},
+      {"expect": "wake", "in_s": 5}
+    ]
+  },
+  {
+    "name": "Retry-After decides, but not below 5 seconds",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "count": 1},
+      {"do": "answer", "status": 429, "retry_after": 60},
+      {"expect": "wake", "in_s": 60},
+      {"do": "wait", "s": 59},
+      {"expect": "nothing"},
+      {"do": "wait", "s": 1},
+      {"expect": "send", "count": 1},
+      {"do": "answer", "status": 429, "retry_after": 0},
+      {"expect": "wake", "in_s": 5}
+    ]
+  },
+  {
+    "name": "neither 20 events nor the background shorten the wait",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "count": 1, "batch": "1"},
+      {"do": "answer", "status": 503, "retry_after": 120},
+      {"do": "event", "name": "tap", "times": 25},
+      {"expect": "nothing"},
+      {"do": "background"},
+      {"expect": "nothing"},
+      {"do": "wait", "s": 120},
+      {"expect": "send", "count": 1, "batch": "1"},
+      {"do": "answer", "status": 202},
+      {"expect": "send", "count": 26, "batch": "2"}
+    ]
+  },
+  {
+    "name": "events wait while a batch is on its way, and follow in batches of 50",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "event", "name": "tap", "times": 79},
+      {"expect": "send", "count": 20, "batch": "1"},
+      {"expect": "nothing"},
+      {"do": "answer", "status": 202},
+      {"expect": "send", "count": 50, "batch": "2"},
+      {"do": "answer", "status": 202},
+      {"expect": "nothing"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "count": 10, "batch": "3"}
+    ]
+  },
+  {
+    "name": "keeps the newest 500 events, and never changes a batch on its way",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "event", "name": "tap", "times": 19},
+      {"expect": "send", "count": 20, "batch": "1"},
+      {"do": "event", "name": "old", "times": 10},
+      {"do": "event", "name": "new", "times": 480},
+      {"do": "answer", "status": null},
+      {"do": "wait", "s": 5},
+      {"expect": "send", "count": 20, "batch": "1"},
+      {"do": "answer", "status": 202},
+      {"expect": "send", "count": 50, "batch": "2", "all_named": "new"}
+    ]
+  },
+  {
+    "name": "still sends what is exactly 24 hours old",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "count": 1, "batch": "1"},
+      {"do": "answer", "status": null},
+      {"do": "wait", "s": 86370},
+      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 86400}], "batch": "1"}
+    ]
+  },
+  {
+    "name": "drops what is older than 24 hours",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "count": 1},
+      {"do": "answer", "status": null},
+      {"do": "wait", "s": 86371},
+      {"expect": "nothing"},
+      {"expect": "wake", "in_s": null},
+      {"do": "screen", "name": "Home"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "screen", "session": "A", "ago_s": 30, "name": "Home"}]}
+    ]
+  },
+  {
+    "name": "a batch refused as malformed is not sent again",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "count": 1},
+      {"do": "answer", "status": 400},
+      {"expect": "nothing"},
+      {"expect": "wake", "in_s": null},
+      {"do": "screen", "name": "Home"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "screen", "session": "A", "ago_s": 30, "name": "Home"}]}
+    ]
+  },
+  {
+    "name": "a batch that is too large is sent in halves, under new IDs",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "event", "name": "tap", "times": 19},
+      {"expect": "send", "count": 20, "batch": "1"},
+      {"do": "answer", "status": 413},
+      {"expect": "send", "count": 10, "batch": "2"},
+      {"do": "answer", "status": 202},
+      {"expect": "send", "count": 10, "batch": "3"},
+      {"do": "answer", "status": 202},
+      {"expect": "nothing"}
+    ]
+  },
+  {
+    "name": "one event that is too large is dropped",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "count": 1},
+      {"do": "answer", "status": 413},
+      {"expect": "nothing"},
+      {"expect": "wake", "in_s": null}
+    ]
+  },
+  {
+    "name": "an unknown key stops everything until the next start",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "count": 1},
+      {"do": "screen", "name": "Home"},
+      {"do": "answer", "status": 401},
+      {"expect": "nothing"},
+      {"expect": "wake", "in_s": null},
+      {"do": "screen", "name": "Home"},
+      {"do": "background"},
+      {"do": "wait", "s": 7200},
+      {"do": "foreground"},
+      {"do": "event", "name": "tap", "times": 30},
+      {"expect": "nothing"},
+      {"do": "restart"},
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "session_start", "session": "B", "ago_s": 30}]}
+    ]
+  },
+  {
+    "name": "a country that may not be recorded stops everything until the next start",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "count": 1},
+      {"do": "screen", "name": "Home"},
+      {"do": "answer", "status": 451},
+      {"expect": "nothing"},
+      {"expect": "wake", "in_s": null},
+      {"do": "screen", "name": "Home"},
+      {"do": "background"},
+      {"do": "wait", "s": 7200},
+      {"do": "foreground"},
+      {"do": "event", "name": "tap", "times": 30},
+      {"expect": "nothing"},
+      {"do": "restart"},
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "session_start", "session": "B", "ago_s": 30}]}
+    ]
+  },
+  {
+    "name": "a pause drops what waits and records nothing until it is over",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "count": 1},
+      {"do": "screen", "name": "Home"},
+      {"do": "answer", "status": 202, "pause_s": 21600},
+      {"expect": "nothing"},
+      {"do": "event", "name": "tap", "times": 30},
+      {"expect": "nothing"},
+      {"expect": "wake", "in_s": null},
+      {"do": "wait", "s": 21600},
+      {"do": "screen", "name": "Back"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "session_start", "session": "B", "ago_s": 30}, {"type": "screen", "session": "B", "ago_s": 30, "name": "Back"}]}
+    ]
+  },
+  {
+    "name": "time on screen without a reported session is not sent",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "count": 1},
+      {"do": "answer", "status": 202, "pause_s": 21600},
+      {"do": "wait", "s": 21600},
+      {"do": "background"},
+      {"expect": "nothing"},
+      {"expect": "wake", "in_s": null}
+    ]
+  },
+  {
+    "name": "with consent required, nothing happens before the answer",
+    "options": {"consent": "required"},
+    "steps": [
+      {"do": "foreground"},
+      {"do": "screen", "name": "Home"},
+      {"do": "event", "name": "tap", "times": 30},
+      {"expect": "nothing"},
+      {"expect": "wake", "in_s": null},
+      {"do": "wait", "s": 60},
+      {"do": "consent", "value": true},
+      {"do": "wait", "s": 20},
+      {"do": "background"},
+      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 20}, {"type": "session_time", "session": "A", "ago_s": 0, "duration_ms": 20000}]}
+    ]
+  },
+  {
+    "name": "no consent empties the queue",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "screen", "name": "Home"},
+      {"do": "consent", "value": false},
+      {"do": "wait", "s": 60},
+      {"expect": "nothing"},
+      {"do": "event", "name": "tap", "times": 30},
+      {"do": "background"},
+      {"expect": "nothing"},
+      {"expect": "wake", "in_s": null}
+    ]
+  },
+  {
+    "name": "switching off empties the queue; switching on starts a new session",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "count": 1},
+      {"do": "screen", "name": "Home"},
+      {"do": "enabled", "value": false},
+      {"do": "answer", "status": 202},
+      {"do": "event", "name": "tap", "times": 30},
+      {"expect": "nothing"},
+      {"do": "enabled", "value": true},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "session_start", "session": "B", "ago_s": 30}]}
+    ]
+  },
+  {
+    "name": "an opt-out before the first screen holds",
+    "steps": [
+      {"do": "enabled", "value": false},
+      {"do": "foreground"},
+      {"do": "wait", "s": 60},
+      {"do": "background"},
+      {"expect": "nothing"}
+    ]
+  },
+  {
+    "name": "app_open and app_background are an opt-in",
+    "options": {"lifecycle_events": true},
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 1},
+      {"do": "background"},
+      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 1}, {"type": "event", "session": "A", "ago_s": 1, "name": "app_open"}, {"type": "event", "session": "A", "ago_s": 0, "name": "app_background"}, {"type": "session_time", "session": "A", "ago_s": 0, "duration_ms": 1000}]}
+    ]
+  },
+  {
+    "name": "by default a restart forgets the queue",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "screen", "name": "Home"},
+      {"do": "restart"},
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "session_start", "session": "B", "ago_s": 30}]}
+    ]
+  },
+  {
+    "name": "with persist_queue, unsent events survive a restart, and an interrupted batch keeps its ID",
+    "options": {"persist_queue": true},
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 30}], "batch": "1"},
+      {"do": "screen", "name": "Home"},
+      {"do": "wait", "s": 60},
+      {"do": "restart"},
+      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 90}], "batch": "1"},
+      {"do": "answer", "status": 202},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "screen", "session": "A", "ago_s": 90, "name": "Home"}], "batch": "2"}
+    ]
+  },
+  {
+    "name": "kept events expire too",
+    "options": {"persist_queue": true},
+    "steps": [
+      {"do": "foreground"},
+      {"do": "restart"},
+      {"do": "wait", "s": 86401},
+      {"expect": "nothing"},
+      {"expect": "wake", "in_s": null}
+    ]
+  },
+  {
+    "name": "kept events wait for consent, and a no deletes them",
+    "options": {"consent": "required", "persist_queue": true},
+    "steps": [
+      {"do": "foreground"},
+      {"do": "consent", "value": true},
+      {"do": "restart"},
+      {"do": "wait", "s": 60},
+      {"expect": "nothing"},
+      {"do": "consent", "value": false},
+      {"do": "consent", "value": true},
+      {"expect": "nothing"},
+      {"expect": "wake", "in_s": null}
+    ]
+  },
+  {
+    "name": "with activity_counts, the phone says whether it is the first session of the day, week and month",
+    "options": {"activity_counts": true},
+    "steps": [
+      {"do": "foreground"},
+      {"do": "background"},
+      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 0, "active": {"day": true, "week": true, "month": true, "cohort": "2026-12-21"}}, {"type": "event", "session": "A", "ago_s": 0, "name": "app_install"}]},
+      {"do": "answer", "status": 202},
+      {"do": "wait", "s": 3600},
+      {"do": "foreground"},
+      {"do": "background"},
+      {"expect": "send", "events": [{"type": "session_start", "session": "B", "ago_s": 0, "active": {"day": false, "week": false, "month": false}}]},
+      {"do": "answer", "status": 202},
+      {"do": "wait", "s": 86400},
+      {"do": "restart"},
+      {"do": "foreground"},
+      {"do": "background"},
+      {"expect": "send", "events": [{"type": "session_start", "session": "C", "ago_s": 0, "active": {"day": true, "week": false, "month": false}}]},
+      {"do": "answer", "status": 202},
+      {"do": "wait", "s": 345600},
+      {"do": "foreground"},
+      {"do": "background"},
+      {"expect": "send", "events": [{"type": "session_start", "session": "D", "ago_s": 0, "active": {"day": true, "week": true, "month": false, "cohort": "2026-12-21"}}]},
+      {"do": "answer", "status": 202},
+      {"do": "wait", "s": 345600},
+      {"do": "foreground"},
+      {"do": "background"},
+      {"expect": "send", "events": [{"type": "session_start", "session": "E", "ago_s": 0, "active": {"day": true, "week": false, "month": true}}]},
+      {"do": "answer", "status": 202}
+    ]
+  },
+  {
+    "name": "the week of first use is sent for 12 weeks",
+    "options": {"activity_counts": true},
+    "steps": [
+      {"do": "foreground"},
+      {"do": "background"},
+      {"expect": "send", "count": 2},
+      {"do": "answer", "status": 202},
+      {"do": "wait", "s": 7257600},
+      {"do": "foreground"},
+      {"do": "background"},
+      {"expect": "send", "events": [{"type": "session_start", "session": "B", "ago_s": 0, "active": {"day": true, "week": true, "month": true, "cohort": "2026-12-21"}}]},
+      {"do": "answer", "status": 202},
+      {"do": "wait", "s": 604800},
+      {"do": "foreground"},
+      {"do": "background"},
+      {"expect": "send", "events": [{"type": "session_start", "session": "C", "ago_s": 0, "active": {"day": true, "week": true, "month": false}}]},
+      {"do": "answer", "status": 202}
+    ]
+  },
+  {
+    "name": "with activity_counts, an update is an event",
+    "options": {"activity_counts": true},
+    "steps": [
+      {"do": "foreground"},
+      {"do": "background"},
+      {"expect": "send", "count": 2},
+      {"do": "answer", "status": 202},
+      {"do": "restart", "version": "1.1.0"},
+      {"do": "foreground"},
+      {"do": "background"},
+      {"expect": "send", "events": [{"type": "session_start", "session": "B", "ago_s": 0, "active": {"day": false, "week": false, "month": false}}, {"type": "event", "session": "B", "ago_s": 0, "name": "app_update"}]},
+      {"do": "answer", "status": 202},
+      {"do": "restart", "version": "1.1.0"},
+      {"do": "foreground"},
+      {"do": "background"},
+      {"expect": "send", "events": [{"type": "session_start", "session": "C", "ago_s": 0, "active": {"day": false, "week": false, "month": false}}]}
+    ]
+  },
+  {
+    "name": "switching off forgets the dates",
+    "options": {"activity_counts": true},
+    "steps": [
+      {"do": "foreground"},
+      {"do": "background"},
+      {"expect": "send", "count": 2},
+      {"do": "answer", "status": 202},
+      {"do": "enabled", "value": false},
+      {"do": "restart"},
+      {"do": "foreground"},
+      {"do": "background"},
+      {"expect": "send", "events": [{"type": "session_start", "session": "B", "ago_s": 0, "active": {"day": true, "week": true, "month": true, "cohort": "2026-12-21"}}, {"type": "event", "session": "B", "ago_s": 0, "name": "app_install"}]}
+    ]
+  }
+]

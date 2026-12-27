@@ -1,0 +1,116 @@
+# Monoid for apps
+
+Privacy-first analytics for mobile apps, by [Monoid](https://monoid.website). The SDK counts sessions, screens
+and events. It reads no advertising ID, no vendor ID and no fingerprint, and by default it writes nothing to the
+device.
+
+> **Not released yet.** The SDK is being tested, and app analytics is not open to every Monoid account. The
+> interface may still change.
+
+| Platform | Status |
+| --- | --- |
+| iOS 15 and later (Swift) | In testing |
+| Android 6 and later (Kotlin) | Next |
+| Flutter, React Native, Capacitor | Planned |
+
+## iOS
+
+In Xcode, choose **File > Add Package Dependencies** and enter `https://github.com/izaccavalheiro/monoid-apps`.
+Then start it once, when the app launches, with the key from your app's dashboard:
+
+```swift
+import Monoid
+import SwiftUI
+
+@main
+struct ShopApp: App {
+    init() {
+        Monoid.start(key: "mnd_app_…")
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            PricingView().monoidScreen("Pricing")
+        }
+    }
+}
+```
+
+In UIKit, call `Monoid.start` in `application(_:didFinishLaunchingWithOptions:)` and `Monoid.screen("Pricing")` in
+`viewDidAppear`.
+
+| Call | What it does |
+| --- | --- |
+| `Monoid.start(key:options:)` | Starts recording. Nothing is recorded before it |
+| `Monoid.screen("Pricing")` | Records that a screen was shown |
+| `Monoid.event("purchase", value: 9.9)` | Records an event, with a number if you like |
+| `Monoid.setConsent(true)` | Passes on the person's answer |
+| `Monoid.setEnabled(false)` | Stops, empties the queue and deletes any file |
+
+No call throws or waits. The key is public: it ships inside your app and can only send data, never read it.
+
+### Options
+
+```swift
+var options = Monoid.Options()
+options.consent = .required
+Monoid.start(key: "mnd_app_…", options: options)
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `consent` | `.notRequired` | With `.required`, nothing is recorded or sent before `setConsent(true)` |
+| `persistQueue` | `false` | Keeps unsent events in a file for up to 24 hours, so they survive a restart |
+| `activityCounts` | `false` | Counts active users and retention. Stores the last day of use, the week of first use and the app's version in a file |
+| `lifecycleEvents` | `false` | Records `app_open` and `app_background` as events |
+| `debug` | `false` | Explains in the system log what is sent, and why something is not |
+
+The SDK does not remember an answer to `setConsent` or `setEnabled`. Keep it in your own settings and pass it on at
+every start.
+
+With `activityCounts` on, the first start records `app_install`, also for somebody who already had your app when you
+added Monoid.
+
+## Names
+
+You choose the names of screens and events. **Never put anything about a person in one**: no name, email address,
+username or ID, not even a short one such as `user/1234`.
+
+- **Screens:** letters without accents, digits, spaces and `_ . / * -`, up to 128 characters.
+- **Events:** lowercase letters, digits, `_` and `-`, up to 64 characters. Values go from 0 to 9,999,999.99.
+
+What looks like an ID in a screen name becomes `*` on the device (`orders/123456` is sent as `orders/*`). An event
+whose name holds one is dropped. This catches mistakes, not everything: it cannot recognise a person's name.
+
+## What is sent
+
+- The screens and events you name, their time, and how long the app was on screen.
+- A random ID for the session. It exists only in memory and changes when the app starts, and after 30 minutes in
+  the background.
+- The platform, phone or tablet, the major version of the system ("18"), your app's version and build, and the language
+  the app is shown in, without the region.
+
+Monoid derives the country from the connection and does not store the IP address.
+
+For App Store Connect, the SDK's privacy manifest declares *Product Interaction* and *Coarse Location* (the
+country), for analytics, not linked to the user and not used for tracking.
+
+Whether you need consent depends on your countries and options. Ask your lawyer; this is not legal advice.
+
+## When there is no connection
+
+Up to 500 events wait in memory, for up to 24 hours. They go out when 20 are waiting, after 30 seconds, or when the
+app goes to the background. A batch is counted once, however often it is sent.
+
+## Development
+
+`spec/` describes the behaviour that every SDK and Monoid's server share; see [spec/README.md](spec/README.md).
+
+```bash
+swift test                                    # the core, on a Mac
+xcodebuild test -scheme Monoid -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+## License
+
+[MIT](LICENSE)
