@@ -1,6 +1,6 @@
 plugins {
     // Brings its own Kotlin support.
-    id("com.android.library") version "9.3.1"
+    id("com.android.library")
 }
 
 android {

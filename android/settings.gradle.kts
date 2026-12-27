@@ -7,3 +7,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "monoid-android"
 include(":monoid")
+include(":example")
+project(":example").projectDir = file("../examples/android")
