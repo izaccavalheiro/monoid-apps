@@ -10,7 +10,7 @@ device.
 | Platform | Status |
 | --- | --- |
 | iOS 15 and later (Swift) | In testing |
-| Android 6 and later (Kotlin) | Next |
+| Android 6 and later (Kotlin) | In testing |
 | Flutter, React Native, Capacitor | Planned |
 
 ## iOS
@@ -71,6 +71,32 @@ every start.
 With `activityCounts` on, the first start records `app_install`, also for somebody who already had your app when you
 added Monoid.
 
+## Android
+
+The library is not on Maven Central yet. Start it once, in `Application.onCreate`, with the key from your app's
+dashboard:
+
+```kotlin
+import website.monoid.Monoid
+
+class ShopApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Monoid.start(this, "mnd_app_…", Monoid.Options().apply {
+            consent = Monoid.Consent.REQUIRED
+        })
+    }
+}
+```
+
+The calls and options are the same as on iOS. Call `Monoid.screen("Pricing")` in `onResume`, or in Compose:
+
+```kotlin
+LaunchedEffect(Unit) { Monoid.screen("Pricing") }
+```
+
+The library adds no other library and only the `INTERNET` permission. `debug` writes to logcat, under the tag `Monoid`.
+
 ## Names
 
 You choose the names of screens and events. **Never put anything about a person in one**: no name, email address,
@@ -109,6 +135,7 @@ app goes to the background. A batch is counted once, however often it is sent.
 ```bash
 swift test                                    # the core, on a Mac
 xcodebuild test -scheme Monoid -destination 'platform=iOS Simulator,name=iPhone 17'
+cd android && gradle :monoid:testDebugUnitTest :monoid:lintRelease
 ```
 
 ## License

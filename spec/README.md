@@ -37,6 +37,7 @@ random number 0.5, which adds no spread.
 
 - Session and batch IDs hold at least 122 random bits from a secure generator.
 - Times come from the phone's clock, read once at the start, plus a clock that never jumps.
-- Requests use HTTPS, keep no cookies or cache, follow no redirect, and carry no `User-Agent` or `Accept-Language` that
+- Requests use HTTPS, keep no cookies or cache (on Android, an app that sets a global `CookieHandler` decides for all of
+  its requests), follow no redirect, and carry no `User-Agent` or `Accept-Language` that
   describes the phone.
 - By default nothing is written to disk. Files of an option that is switched off are deleted at the next start.
