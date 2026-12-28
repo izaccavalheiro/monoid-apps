@@ -1,0 +1,1 @@
+{ "expo": { "name": "Monoid Example", "slug": "monoid-example", "version": "1.0.0", "ios": { "bundleIdentifier": "website.monoid.example" }, "android": { "package": "website.monoid.example" } } }
