@@ -1,0 +1,39 @@
+{
+  "name": "@monoid/capacitor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Privacy-first analytics for Ionic and Capacitor apps, by Monoid",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/izaccavalheiro/monoid-apps.git",
+    "directory": "js/capacitor"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts"
+  ],
+  "dependencies": {
+    "@monoid/app-core": "0.1.0"
+  },
+  "peerDependencies": {
+    "@capacitor/app": ">=8",
+    "@capacitor/core": ">=8"
+  },
+  "devDependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/device": "^9.0.3",
+    "@capacitor/preferences": "^9.0.3"
+  }
+}

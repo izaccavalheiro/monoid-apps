@@ -1,0 +1,26 @@
+{
+  "name": "@monoid/app-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The part that Monoid's app SDKs share: queue, sessions and protocol",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/izaccavalheiro/monoid-apps.git",
+    "directory": "js/app-core"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts"
+  ]
+}
