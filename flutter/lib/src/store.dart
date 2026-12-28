@@ -20,7 +20,7 @@ class Store {
   /// Null deletes the file.
   void put(String name, Object? value) {
     _next[name] = value == null ? null : jsonEncode(value);
-    _writing ??= _write().whenComplete(() => _writing = null);
+    _writing ??= _write();
   }
 
   /// For the tests.
@@ -48,6 +48,8 @@ class Store {
         // Nothing useful can be done about it.
       }
     }
+    // In the same step as the last look at `_next`, so that no value put in between is left behind.
+    _writing = null;
   }
 
   /// What was stored, or null when there is nothing, or nothing that makes sense.
