@@ -1,0 +1,24 @@
+name: monoid
+description: Privacy-first analytics for Flutter apps, by Monoid. No advertising ID, no device ID, and nothing written to the device by default.
+version: 0.1.0
+# Not published yet.
+publish_to: none
+homepage: https://monoid.website
+repository: https://github.com/izaccavalheiro/monoid-apps/tree/main/flutter
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+
+platforms:
+  android:
+  ios:
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  fake_async: ^1.3.1
+  flutter_test:
+    sdk: flutter

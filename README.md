@@ -13,7 +13,7 @@ device.
 | Android 6 and later (Kotlin) | In testing |
 | React Native 0.79 and later, Expo included | In testing |
 | Capacitor 8 and later, Ionic included | In testing |
-| Flutter | Planned |
+| Flutter 3.24 and later | In testing |
 
 ## iOS
 
@@ -168,6 +168,48 @@ In a browser neither package starts. For a website, use Monoid's tracker.
 **Privacy manifest.** These packages hold no native code, so they cannot bring one. Add the entries of
 [PrivacyInfo.xcprivacy](Sources/Monoid/PrivacyInfo.xcprivacy) to your iOS app's own.
 
+## Flutter
+
+The package is not on pub.dev yet. Start it once, in `main`, with the key from your app's dashboard:
+
+```dart
+import 'package:monoid/monoid.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final app = await PackageInfo.fromPlatform();
+  Monoid.start('mnd_app_…', version: app.version, build: app.buildNumber);
+  runApp(const ShopApp());
+}
+```
+
+The calls are the same as on iOS, `Monoid.event('purchase', 9.9)` among them. The options are too, as named arguments
+of `start`, with these additions:
+
+| Option | Meaning |
+| --- | --- |
+| `version`, `build` | Your app's version and build number |
+| `osVersion` | The version of the system, of which only the major number is sent. iOS tells it by itself; for Android, pass it if you want it reported |
+| `language` | The language your app is shown in. Default: the phone's |
+| `directory` | Where `persistQueue` and `activityCounts` keep their files, such as `getApplicationSupportDirectory()` of `path_provider`. They stay off without it, and it must stay to delete what they stored |
+| `consent` | `MonoidConsent.required` or `MonoidConsent.notRequired`, the default |
+
+To report every page under its route's name, add the observer. `/order/:id` is reported as `/order/*`:
+
+```dart
+MaterialApp(navigatorObservers: [MonoidNavigatorObserver()], …)
+GoRouter(observers: [MonoidNavigatorObserver()], …)
+```
+
+go_router names a page after the route's `name`, or its `path` when it has none. A `ShellRoute` needs an observer of its own, and tabs that keep
+their state report nothing by themselves: call `Monoid.screen` there. Never put anything about a person in a route's
+name.
+
+On the web and on a desktop the package does not start. It adds no other package and no native code, so add the entries
+of [PrivacyInfo.xcprivacy](Sources/Monoid/PrivacyInfo.xcprivacy) to your iOS app's own, and check that your Android app
+has the `INTERNET` permission.
+
 ## Names
 
 You choose the names of screens and events. **Never put anything about a person in one**: no name, email address,
@@ -208,6 +250,7 @@ swift test                                    # the core, on a Mac
 xcodebuild test -scheme Monoid -destination 'platform=iOS Simulator,name=iPhone 17'
 cd android && gradle :monoid:testDebugUnitTest :monoid:lintRelease
 cd js && npm ci && npm run check             # React Native and Capacitor
+cd flutter && flutter analyze && flutter test
 ```
 
 ## License
