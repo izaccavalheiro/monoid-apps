@@ -253,6 +253,8 @@ cd js && npm ci && npm run check             # React Native and Capacitor
 cd flutter && flutter analyze && flutter test
 ```
 
+Example apps are in `examples/` (Swift, Kotlin, React Native, Capacitor) and `flutter/example`.
+
 ## License
 
 [MIT](LICENSE)

@@ -1,0 +1,24 @@
+{
+  "name": "monoid-example-react-native",
+  "private": true,
+  "main": "expo/AppEntry.js",
+  "scripts": {
+    "ios": "expo start --go --ios",
+    "android": "expo start --go --android",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@monoid/app-core": "file:../../js/app-core",
+    "@monoid/react-native": "file:../../js/react-native",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "^58.1.5",
+    "expo-application": "~58.1.2",
+    "expo-crypto": "~58.0.9",
+    "react": "19.3.0",
+    "react-native": "0.88.2"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.9.0"
+  }
+}
