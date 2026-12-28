@@ -11,7 +11,9 @@ device.
 | --- | --- |
 | iOS 15 and later (Swift) | In testing |
 | Android 6 and later (Kotlin) | In testing |
-| Flutter, React Native, Capacitor | Planned |
+| React Native 0.79 and later, Expo included | In testing |
+| Capacitor 8 and later, Ionic included | In testing |
+| Flutter | Planned |
 
 ## iOS
 
@@ -97,6 +99,75 @@ LaunchedEffect(Unit) { Monoid.screen("Pricing") }
 
 The library adds no other library and only the `INTERNET` permission. `debug` writes to logcat, under the tag `Monoid`.
 
+## React Native
+
+The package is not on npm yet. Start it once, outside your components, with the key from your app's dashboard:
+
+```ts
+import { Monoid } from '@monoid/react-native'
+import * as Application from 'expo-application'
+import { getRandomValues } from 'expo-crypto'
+
+Monoid.start('mnd_app_…', {
+  version: Application.nativeApplicationVersion,
+  build: Application.nativeBuildVersion,
+  getRandomValues,
+})
+```
+
+React Native has no secure random numbers of its own, so the app passes them in. Without Expo, import
+`react-native-get-random-values` before Monoid and leave `getRandomValues` out. Without either, the SDK does not start and
+says so in the console.
+
+The calls are the same as on iOS. The options are too, with these additions:
+
+| Option | Meaning |
+| --- | --- |
+| `version`, `build` | Your app's version and build number |
+| `language` | The language your app is shown in. Default: the phone's |
+| `storage` | Async Storage. `persistQueue` and `activityCounts` need it, and it must stay to delete what they stored |
+| `consent` | `'required'` or `'not_required'`, the default |
+
+For React Navigation, report every screen by its route's name, never with its parameters:
+
+```tsx
+const track = trackNavigation(navigationRef)
+
+<NavigationContainer ref={navigationRef} onReady={track} onStateChange={track}>
+```
+
+For Expo Router, use the pattern of the route. `/user/[id]` is reported as `/user/*`:
+
+```tsx
+const name = routeName(useSegments())
+useEffect(() => Monoid.screen(name), [name])
+```
+
+## Capacitor
+
+The package is not on npm yet. It needs `@capacitor/app`. Start it once, when your web app loads:
+
+```ts
+import { Monoid } from '@monoid/capacitor'
+import { Device } from '@capacitor/device'
+
+Monoid.start('mnd_app_…', { device: Device })
+```
+
+| Option | Meaning |
+| --- | --- |
+| `device` | The `Device` plugin, optional. Only the major version of the system is taken from it |
+| `preferences` | The `Preferences` plugin. `persistQueue` and `activityCounts` need it, and it must stay to delete what they stored |
+| `language` | The language your app is shown in. Default: the web view's |
+
+With a router, report the route's pattern: `Monoid.screen(routeName('/user/:id'))` is reported as `/user/*`. The web
+view sends its own `User-Agent`, which Monoid neither reads nor keeps.
+
+In a browser neither package starts. For a website, use Monoid's tracker.
+
+**Privacy manifest.** These packages hold no native code, so they cannot bring one. Add the entries of
+[PrivacyInfo.xcprivacy](Sources/Monoid/PrivacyInfo.xcprivacy) to your iOS app's own.
+
 ## Names
 
 You choose the names of screens and events. **Never put anything about a person in one**: no name, email address,
@@ -136,6 +207,7 @@ app goes to the background. A batch is counted once, however often it is sent.
 swift test                                    # the core, on a Mac
 xcodebuild test -scheme Monoid -destination 'platform=iOS Simulator,name=iPhone 17'
 cd android && gradle :monoid:testDebugUnitTest :monoid:lintRelease
+cd js && npm ci && npm run check             # React Native and Capacitor
 ```
 
 ## License
