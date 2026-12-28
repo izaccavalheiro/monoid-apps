@@ -1,0 +1,22 @@
+{
+  "name": "monoid-example-capacitor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --format=esm --target=es2021 --outfile=www/main.js"
+  },
+  "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/device": "^9.0.3",
+    "@capacitor/preferences": "^9.0.3",
+    "@monoid/app-core": "file:../../js/app-core",
+    "@monoid/capacitor": "file:../../js/capacitor"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "esbuild": "^0.28.2"
+  }
+}
