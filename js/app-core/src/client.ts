@@ -24,6 +24,9 @@ export type Options = {
   endpoint?: string
 }
 
+/** `Uint8Array<ArrayBuffer>`, written so that an app with TypeScript older than 5.7, where it takes no parameter, can read it. */
+export type Bytes = ReturnType<Uint8Array['slice']>
+
 /** What a framework's package brings. */
 export type Platform = {
   /** Its name and version, such as `react-native/0.1.0`. */
@@ -34,7 +37,7 @@ export type Platform = {
   observe(app: { foreground(): void; background(): void }): void
   storage?: KeyValueStorage
   /** Fills the array from a secure generator. Default: the global `crypto`. */
-  getRandomValues?: (bytes: Uint8Array<ArrayBuffer>) => unknown
+  getRandomValues?: (bytes: Bytes) => unknown
   headers?: Record<string, string>
 }
 
@@ -281,7 +284,7 @@ function pauseIn(content: string): number | undefined {
 /** 128 random bits as 32 hexadecimal digits. Undefined without a secure generator that works: weak IDs could collide. */
 function idMaker({ getRandomValues }: Platform): (() => string) | undefined {
   const { crypto } = globalThis as { crypto?: Crypto }
-  const fill = getRandomValues ?? (typeof crypto?.getRandomValues === 'function' ? (bytes: Uint8Array<ArrayBuffer>) => crypto.getRandomValues(bytes) : undefined)
+  const fill = getRandomValues ?? (typeof crypto?.getRandomValues === 'function' ? (bytes: Bytes) => crypto.getRandomValues(bytes) : undefined)
   if (!fill) return undefined
   const makeId = () => {
     const bytes = new Uint8Array(16)
