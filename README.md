@@ -239,8 +239,9 @@ whose name holds one is dropped. This catches mistakes, not everything: it canno
 
 Monoid derives the country from the connection and does not store the IP address.
 
-For App Store Connect, the SDK's privacy manifest declares *Product Interaction* and *Coarse Location* (the
-country), for analytics, not linked to the user and not used for tracking.
+[Privacy forms of the app stores](docs/store-forms.md) has the answers for App Store Connect and Play Console, and text
+for your privacy policy. The SDK's privacy manifest declares *Product Interaction* and *Coarse Location* (the country),
+for analytics, not linked to the user and not used for tracking.
 
 Whether you need consent depends on your countries and options. Ask your lawyer; this is not legal advice.
 
