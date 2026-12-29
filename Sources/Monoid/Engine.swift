@@ -54,6 +54,7 @@ struct Engine {
 
     private var session: String?
     private var sessionReported = false
+    /// The screen that is open. Kept while nothing may be recorded, but only this one name and never on disk.
     private var screenName: String?
     private var foregroundSince: Int64?
     private var backgroundSince: Int64?
@@ -77,7 +78,7 @@ struct Engine {
 
     // MARK: What the app does
 
-    /// Whether the person or the app has said no. Nothing may then stay in memory or on disk.
+    /// Whether the person or the app has said no. Nothing recorded may then stay in memory or on disk.
     var isRefused: Bool { !enabled || consent == false }
 
     private var isAllowed: Bool { !isRefused && !(options.consentRequired && consent == nil) }
@@ -96,15 +97,19 @@ struct Engine {
             forgetEverything()
             usage = nil
         } else if isAllowed && !before && foregroundSince != nil {
-            // The time before the permission is nobody's business.
+            // The time before the permission is nobody's business. A yes counts from now on, for the screen that is open too.
             foregroundSince = nil
             foreground(now: now)
+            if let screenName, isRecording(now) { add(now: now, type: "screen") { $0.name = screenName } }
         }
     }
 
     mutating func foreground(now: Int64) {
         guard foregroundSince == nil else { return }
-        if let since = backgroundSince, now - since >= Limits.newSessionAfter { endSession() }
+        if let since = backgroundSince, now - since >= Limits.newSessionAfter {
+            endSession()
+            screenName = nil
+        }
         foregroundSince = now
         backgroundSince = nil
         guard isRecording(now) else { return }
@@ -126,8 +131,8 @@ struct Engine {
     /// False when the name is refused.
     mutating func screen(_ name: String, now: Int64) -> Bool {
         guard let name = Names.screen(name) else { return false }
-        guard isRecording(now) else { return true }
         screenName = name
+        guard isRecording(now) else { return true }
         add(now: now, type: "screen") { $0.name = name }
         return true
     }
@@ -187,7 +192,6 @@ struct Engine {
     private mutating func endSession() {
         session = nil
         sessionReported = false
-        screenName = nil
     }
 
     // MARK: The queue

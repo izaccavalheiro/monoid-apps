@@ -145,7 +145,7 @@ void main() {
       ..setConsent(true)
       ..screen('Pricing');
     phone.pass(30);
-    expect(phone.names, ['session_start', 'Pricing']);
+    expect(phone.names, ['session_start', 'Home', 'Pricing']);
   });
 
   onPhone('tries again after a failure or a silent server, with the same batch', (phone, client) {

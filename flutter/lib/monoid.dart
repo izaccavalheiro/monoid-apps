@@ -78,7 +78,8 @@ abstract final class Monoid {
   /// characters; the value goes from 0 to 9,999,999.99.
   static void event(String name, [num? value]) => _client.event(name, value);
 
-  /// Passes on the person's answer. `false` also forgets everything not sent yet and deletes the files.
+  /// Passes on the person's answer. `true` records the open screen, from then on. `false` also forgets everything not
+  /// sent yet and deletes the files.
   static void setConsent(bool given) => _client.setConsent(given);
 
   /// `false` stops recording, forgets everything not sent yet and deletes the files. It is not remembered after the app

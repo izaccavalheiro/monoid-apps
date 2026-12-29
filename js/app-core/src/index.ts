@@ -23,7 +23,10 @@ export type Monoid<O extends Options = Options> = {
    * characters; the value goes from 0 to 9,999,999.99.
    */
   event(name: string, value?: number): void
-  /** Passes on the person's answer. `false` also forgets everything not sent yet and deletes what is stored. */
+  /**
+   * Passes on the person's answer. `true` records the open screen, from then on. `false` also forgets everything not
+   * sent yet and deletes what is stored.
+   */
   setConsent(given: boolean): void
   /**
    * `false` stops recording, forgets everything not sent yet and deletes what is stored. It is not remembered after the
