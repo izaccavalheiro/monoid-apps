@@ -163,6 +163,9 @@ Monoid.start('mnd_app_…', { device: Device })
 With a router, report the route's pattern: `Monoid.screen(routeName('/user/:id'))` is reported as `/user/*`. The web
 view sends its own `User-Agent`, which Monoid neither reads nor keeps.
 
+On Android the package works with the oldest web view Capacitor supports, Chrome 60. Your own code has
+to work there too, so tell your bundler: `--target=chrome60` with esbuild.
+
 In a browser neither package starts. For a website, use Monoid's tracker.
 
 **Privacy manifest.** These packages hold no native code, so they cannot bring one. Add the entries of
