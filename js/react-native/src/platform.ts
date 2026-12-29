@@ -1,4 +1,4 @@
-import type { AppDetails, KeyValueStorage, Options as CoreOptions, Platform } from '@monoid/app-core'
+import type { AppDetails, Bytes, KeyValueStorage, Options as CoreOptions, Platform } from '@monoid/app-core'
 
 export const SDK = 'react-native/0.1.0'
 
@@ -11,7 +11,7 @@ export type Options = CoreOptions & {
   /** Where `persistQueue` and `activityCounts` keep their data: Async Storage, or anything with the same three calls. */
   storage?: KeyValueStorage
   /** A secure generator, such as `getRandomValues` of `expo-crypto`. Default: the global `crypto`, if the app has one. */
-  getRandomValues?: (bytes: Uint8Array<ArrayBuffer>) => unknown
+  getRandomValues?: (bytes: Bytes) => unknown
 }
 
 /** What is used of `react-native`, so that the tests can bring their own. */

@@ -1,6 +1,6 @@
 import { Client, type Options, type Platform } from './client.ts'
 
-export type { Options, Platform } from './client.ts'
+export type { Bytes, Options, Platform } from './client.ts'
 export type { AppDetails } from './protocol.ts'
 export type { KeyValueStorage } from './storage.ts'
 export { routeName } from './names.ts'

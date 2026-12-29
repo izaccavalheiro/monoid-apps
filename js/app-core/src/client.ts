@@ -24,6 +24,9 @@ export type Options = {
   endpoint?: string
 }
 
+/** `Uint8Array<ArrayBuffer>`, written so that an app with TypeScript older than 5.7, where it takes no parameter, can read it. */
+export type Bytes = ReturnType<Uint8Array['slice']>
+
 /** What a framework's package brings. */
 export type Platform = {
   /** Its name and version, such as `react-native/0.1.0`. */
@@ -34,7 +37,7 @@ export type Platform = {
   observe(app: { foreground(): void; background(): void }): void
   storage?: KeyValueStorage
   /** Fills the array from a secure generator. Default: the global `crypto`. */
-  getRandomValues?: (bytes: Uint8Array<ArrayBuffer>) => unknown
+  getRandomValues?: (bytes: Bytes) => unknown
   headers?: Record<string, string>
 }
 
@@ -205,7 +208,8 @@ export class Client {
   }
 
   private async post(body: string): Promise<Answer> {
-    const abort = new AbortController()
+    // Web views older than Chrome 66 have none: there the request only goes on in the background.
+    const abort = typeof AbortController === 'function' ? new AbortController() : undefined
     try {
       return await within(ANSWER_WITHIN, (async () => {
         const response = await fetch(this.url, {
@@ -218,7 +222,7 @@ export class Client {
           // The key must not follow a redirect to another host.
           redirect: 'error',
           referrerPolicy: 'no-referrer',
-          signal: abort.signal,
+          signal: abort?.signal,
         })
         const retryAfter = response.headers.get('Retry-After')
         return {
@@ -228,7 +232,7 @@ export class Client {
         }
       })())
     } finally {
-      abort.abort()
+      abort?.abort()
     }
   }
 
@@ -280,8 +284,9 @@ function pauseIn(content: string): number | undefined {
 
 /** 128 random bits as 32 hexadecimal digits. Undefined without a secure generator that works: weak IDs could collide. */
 function idMaker({ getRandomValues }: Platform): (() => string) | undefined {
-  const { crypto } = globalThis as { crypto?: Crypto }
-  const fill = getRandomValues ?? (typeof crypto?.getRandomValues === 'function' ? (bytes: Uint8Array<ArrayBuffer>) => crypto.getRandomValues(bytes) : undefined)
+  // `globalThis` came with Chrome 71 only.
+  const hasCrypto = typeof crypto === 'object' && typeof crypto.getRandomValues === 'function'
+  const fill = getRandomValues ?? (hasCrypto ? (bytes: Bytes) => crypto.getRandomValues(bytes) : undefined)
   if (!fill) return undefined
   const makeId = () => {
     const bytes = new Uint8Array(16)
@@ -301,6 +306,8 @@ function idMaker({ getRandomValues }: Platform): (() => string) | undefined {
 function within<T>(ms: number, work: Promise<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('too slow')), ms)
-    work.then(resolve, reject).finally(() => clearTimeout(timer))
+    // Not `finally`, which came with Chrome 63 only.
+    const stop = () => clearTimeout(timer)
+    work.then(resolve, reject).then(stop, stop)
   })
 }
