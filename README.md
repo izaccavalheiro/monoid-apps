@@ -227,8 +227,9 @@ whose name holds one is dropped. This catches mistakes, not everything: it canno
 ## What is sent
 
 - The screens and events you name, their time, and how long the app was on screen.
-- A random ID for the session. It exists only in memory and changes when the app starts, and after 30 minutes in
-  the background.
+- A random ID for the session. It changes when the app starts, and after 30 minutes in the background. It stays in
+  memory, unless `persistQueue` is on: the file with unsent events then holds the ID of their session, for up to 24
+  hours.
 - The platform, phone or tablet, the major version of the system ("18"), your app's version and build, and the language
   the app is shown in, without the region.
 
