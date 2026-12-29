@@ -46,7 +46,7 @@ In UIKit, call `Monoid.start` in `application(_:didFinishLaunchingWithOptions:)`
 | `Monoid.start(key:options:)` | Starts recording. Nothing is recorded before it |
 | `Monoid.screen("Pricing")` | Records that a screen was shown |
 | `Monoid.event("purchase", value: 9.9)` | Records an event, with a number if you like |
-| `Monoid.setConsent(true)` | Passes on the person's answer |
+| `Monoid.setConsent(true)` | Passes on the person's answer. A yes records the open screen, from then on |
 | `Monoid.setEnabled(false)` | Stops, empties the queue and deletes any file |
 
 No call throws or waits. The key is public: it ships inside your app and can only send data, never read it.
@@ -69,6 +69,10 @@ Monoid.start(key: "mnd_app_…", options: options)
 
 The SDK does not remember an answer to `setConsent` or `setEnabled`. Keep it in your own settings and pass it on at
 every start.
+
+Call `screen` whatever the answer is. While nothing may be recorded, the SDK keeps only the name of the screen that is
+open, in memory. After `setConsent(true)` or `setEnabled(true)` it records that screen, as shown at that moment. The
+screens before it are forgotten.
 
 With `activityCounts` on, the first start records `app_install`, also for somebody who already had your app when you
 added Monoid.

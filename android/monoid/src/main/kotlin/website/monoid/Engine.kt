@@ -60,6 +60,7 @@ internal class Engine(
 
     private var session: String? = null
     private var sessionReported = false
+    /** The screen that is open. Kept while nothing may be recorded, but only this one name and never on disk. */
     private var screenName: String? = null
     private var foregroundSince: Long? = null
     private var backgroundSince: Long? = null
@@ -77,7 +78,7 @@ internal class Engine(
 
     // What the app does
 
-    /** Whether the person or the app has said no. Nothing may then stay in memory or on disk. */
+    /** Whether the person or the app has said no. Nothing recorded may then stay in memory or on disk. */
     private val isRefused: Boolean get() = !enabled || consent == false
     private val isAllowed: Boolean get() = !isRefused && !(options.consentRequired && consent == null)
     private fun isRecording(now: Long) = isAllowed && !isOver && now >= pausedUntil
@@ -92,15 +93,22 @@ internal class Engine(
             forgetEverything()
             usage = null
         } else if (isAllowed && !before && foregroundSince != null) {
-            // The time before the permission is nobody's business.
+            // The time before the permission is nobody's business. A yes counts from now on, for the screen that is open too.
             foregroundSince = null
             foreground(now)
+            val open = screenName
+            if (open != null && isRecording(now)) add(now) { Event("screen", it, now, name = open) }
         }
     }
 
     fun foreground(now: Long) {
         if (foregroundSince != null) return
-        backgroundSince?.let { if (now - it >= NEW_SESSION_AFTER) endSession() }
+        backgroundSince?.let {
+            if (now - it >= NEW_SESSION_AFTER) {
+                endSession()
+                screenName = null
+            }
+        }
         foregroundSince = now
         backgroundSince = null
         if (!isRecording(now)) return
@@ -124,8 +132,8 @@ internal class Engine(
     /** False when the name is refused. */
     fun screen(name: String, now: Long): Boolean {
         val sent = Names.screen(name) ?: return false
-        if (!isRecording(now)) return true
         screenName = sent
+        if (!isRecording(now)) return true
         add(now) { Event("screen", it, now, name = sent) }
         return true
     }
@@ -181,7 +189,6 @@ internal class Engine(
     private fun endSession() {
         session = null
         sessionReported = false
-        screenName = null
     }
 
     // The queue

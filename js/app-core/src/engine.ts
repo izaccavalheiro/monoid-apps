@@ -64,6 +64,7 @@ export class Engine {
 
   private session: string | undefined
   private sessionReported = false
+  /** The screen that is open. Kept while nothing may be recorded, but only this one name and never on the device. */
   private screenName: string | undefined
   private foregroundSince: number | undefined
   private backgroundSince: number | undefined
@@ -91,7 +92,7 @@ export class Engine {
 
   // What the app does
 
-  /** Whether the person or the app has said no. Nothing may then stay in memory or on the device. */
+  /** Whether the person or the app has said no. Nothing recorded may then stay in memory or on the device. */
   private isRefused() { return !this.enabled || this.consent === false }
   private isAllowed() { return !this.isRefused() && !(this.options.consentRequired && this.consent === undefined) }
   private isRecording(now: number) { return this.isAllowed() && !this.isOver && now >= this.pausedUntil }
@@ -106,15 +107,19 @@ export class Engine {
       this.forgetEverything()
       this.usage = undefined
     } else if (this.isAllowed() && !before && this.foregroundSince !== undefined) {
-      // The time before the permission is nobody's business.
+      // The time before the permission is nobody's business. A yes counts from now on, for the screen that is open too.
       this.foregroundSince = undefined
       this.foreground(now)
+      if (this.screenName !== undefined && this.isRecording(now)) this.add({ type: 'screen', name: this.screenName }, now)
     }
   }
 
   foreground(now: number) {
     if (this.foregroundSince !== undefined) return
-    if (this.backgroundSince !== undefined && now - this.backgroundSince >= NEW_SESSION_AFTER) this.endSession()
+    if (this.backgroundSince !== undefined && now - this.backgroundSince >= NEW_SESSION_AFTER) {
+      this.endSession()
+      this.screenName = undefined
+    }
     this.foregroundSince = now
     this.backgroundSince = undefined
     if (!this.isRecording(now)) return
@@ -140,8 +145,8 @@ export class Engine {
   screen(name: unknown, now: number): boolean {
     const sent = screenName(name)
     if (sent === undefined) return false
-    if (!this.isRecording(now)) return true
     this.screenName = sent
+    if (!this.isRecording(now)) return true
     this.add({ type: 'screen', name: sent }, now)
     return true
   }
@@ -196,7 +201,6 @@ export class Engine {
   private endSession() {
     this.session = undefined
     this.sessionReported = false
-    this.screenName = undefined
   }
 
   // The queue

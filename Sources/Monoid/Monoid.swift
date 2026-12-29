@@ -50,7 +50,8 @@ public enum Monoid {
         Client.shared.event(name, value: value)
     }
 
-    /// Passes on the person's answer. `false` also forgets everything not sent yet and deletes the files.
+    /// Passes on the person's answer. `true` records the open screen, from then on. `false` also forgets everything
+    /// not sent yet and deletes the files.
     public static func setConsent(_ given: Bool) {
         Client.shared.change { $0.setConsent(given, now: $1) }
     }

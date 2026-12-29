@@ -69,7 +69,10 @@ public object Monoid {
     @JvmOverloads
     public fun event(name: String, value: Double? = null): Unit = client.event(name, value)
 
-    /** Passes on the person's answer. `false` also forgets everything not sent yet and deletes the files. */
+    /**
+     * Passes on the person's answer. `true` records the open screen, from then on. `false` also forgets everything not
+     * sent yet and deletes the files.
+     */
     @JvmStatic
     public fun setConsent(given: Boolean): Unit = client.change { setConsent(given, it) }
 

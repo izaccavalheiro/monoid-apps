@@ -345,6 +345,20 @@
     ]
   },
   {
+    "name": "after a pause, an event says which screen is open",
+    "steps": [
+      {"do": "foreground"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "count": 1},
+      {"do": "answer", "status": 202, "pause_s": 21600},
+      {"do": "screen", "name": "Home"},
+      {"do": "wait", "s": 21600},
+      {"do": "event", "name": "tap"},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "session_start", "session": "B", "ago_s": 30}, {"type": "event", "session": "B", "ago_s": 30, "name": "tap", "screen": "Home"}]}
+    ]
+  },
+  {
     "name": "time on screen without a reported session is not sent",
     "steps": [
       {"do": "foreground"},
@@ -358,11 +372,13 @@
     ]
   },
   {
-    "name": "with consent required, nothing happens before the answer",
+    "name": "with consent required, nothing is recorded before the answer; a yes records the open screen, from then on",
     "options": {"consent": "required"},
     "steps": [
       {"do": "foreground"},
       {"do": "screen", "name": "Home"},
+      {"do": "wait", "s": 5},
+      {"do": "screen", "name": "Pricing"},
       {"do": "event", "name": "tap", "times": 30},
       {"expect": "nothing"},
       {"expect": "wake", "in_s": null},
@@ -370,7 +386,33 @@
       {"do": "consent", "value": true},
       {"do": "wait", "s": 20},
       {"do": "background"},
-      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 20}, {"type": "session_time", "session": "A", "ago_s": 0, "duration_ms": 20000}]}
+      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 20}, {"type": "screen", "session": "A", "ago_s": 20, "name": "Pricing"}, {"type": "session_time", "session": "A", "ago_s": 0, "duration_ms": 20000}]}
+    ]
+  },
+  {
+    "name": "a yes before the first screen, or given twice, records a screen once",
+    "options": {"consent": "required"},
+    "steps": [
+      {"do": "foreground"},
+      {"do": "consent", "value": true},
+      {"do": "screen", "name": "Home"},
+      {"do": "consent", "value": true},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 30}, {"type": "screen", "session": "A", "ago_s": 30, "name": "Home"}]}
+    ]
+  },
+  {
+    "name": "a yes does not bring back a screen from before 30 minutes in the background",
+    "options": {"consent": "required"},
+    "steps": [
+      {"do": "foreground"},
+      {"do": "screen", "name": "Home"},
+      {"do": "background"},
+      {"do": "wait", "s": 1800},
+      {"do": "foreground"},
+      {"do": "consent", "value": true},
+      {"do": "wait", "s": 30},
+      {"expect": "send", "events": [{"type": "session_start", "session": "A", "ago_s": 30}]}
     ]
   },
   {
@@ -388,7 +430,7 @@
     ]
   },
   {
-    "name": "switching off empties the queue; switching on starts a new session",
+    "name": "switching off empties the queue; switching on starts a new session with the open screen",
     "steps": [
       {"do": "foreground"},
       {"do": "wait", "s": 30},
@@ -397,10 +439,12 @@
       {"do": "enabled", "value": false},
       {"do": "answer", "status": 202},
       {"do": "event", "name": "tap", "times": 30},
+      {"do": "screen", "name": "Settings"},
       {"expect": "nothing"},
       {"do": "enabled", "value": true},
+      {"do": "event", "name": "tap"},
       {"do": "wait", "s": 30},
-      {"expect": "send", "events": [{"type": "session_start", "session": "B", "ago_s": 30}]}
+      {"expect": "send", "events": [{"type": "session_start", "session": "B", "ago_s": 30}, {"type": "screen", "session": "B", "ago_s": 30, "name": "Settings"}, {"type": "event", "session": "B", "ago_s": 30, "name": "tap", "screen": "Settings"}]}
     ]
   },
   {

@@ -105,6 +105,7 @@ class Engine {
 
   String? _session;
   bool _sessionReported = false;
+  /// The screen that is open. Kept while nothing may be recorded, but only this one name and never on the device.
   String? _screenName;
   int? _foregroundSince;
   int? _backgroundSince;
@@ -117,7 +118,7 @@ class Engine {
 
   // What the app does
 
-  /// Whether the person or the app has said no. Nothing may then stay in memory or on the device.
+  /// Whether the person or the app has said no. Nothing recorded may then stay in memory or on the device.
   bool get _isRefused => !_enabled || _consent == false;
   bool get _isAllowed => !_isRefused && !(options.consentRequired && _consent == null);
   bool _isRecording(int now) => _isAllowed && !_isOver && now >= (_pausedUntil ?? now);
@@ -132,16 +133,20 @@ class Engine {
       _forgetEverything();
       usage = null;
     } else if (_isAllowed && !before && _foregroundSince != null) {
-      // The time before the permission is nobody's business.
+      // The time before the permission is nobody's business. A yes counts from now on, for the screen that is open too.
       _foregroundSince = null;
       foreground(now);
+      if (_screenName != null && _isRecording(now)) _add('screen', now, name: _screenName);
     }
   }
 
   void foreground(int now) {
     if (_foregroundSince != null) return;
     final since = _backgroundSince;
-    if (since != null && now - since >= _newSessionAfter) _endSession();
+    if (since != null && now - since >= _newSessionAfter) {
+      _endSession();
+      _screenName = null;
+    }
     _foregroundSince = now;
     _backgroundSince = null;
     if (!_isRecording(now)) return;
@@ -165,8 +170,8 @@ class Engine {
   bool screen(String name, int now) {
     final sent = screenName(name);
     if (sent == null) return false;
-    if (!_isRecording(now)) return true;
     _screenName = sent;
+    if (!_isRecording(now)) return true;
     _add('screen', now, name: sent);
     return true;
   }
@@ -220,7 +225,6 @@ class Engine {
   void _endSession() {
     _session = null;
     _sessionReported = false;
-    _screenName = null;
   }
 
   // The queue

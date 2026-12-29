@@ -94,7 +94,7 @@ test('with consent required, nothing is sent or stored before the answer', async
   client.setConsent(true)
   client.screen('Pricing')
   await pass(30)
-  assert.deepEqual(server.types(), ['session_start', 'app_install', 'Pricing'])
+  assert.deepEqual(server.types(), ['session_start', 'app_install', 'Home', 'Pricing'])
   client.setConsent(false)
   await settled()
   assert.equal(items.size, 0)
