@@ -10,10 +10,21 @@ device.
 | Platform | Status |
 | --- | --- |
 | iOS 15 and later (Swift) | In testing |
-| Android 6 and later (Kotlin) | In testing |
+| Android 10 and later (Kotlin) | In testing |
 | React Native 0.79 and later, Expo included | In testing |
 | Capacitor 8 and later, Ionic included | In testing |
 | Flutter 3.24 and later | In testing |
+
+Monoid's API accepts only connections with TLS 1.3. That decides which Android phones can report:
+
+| Library | Reports from |
+| --- | --- |
+| Kotlin, React Native | Android 10 on, the first version with TLS 1.3 |
+| Capacitor | Web views from Chrome 70 on |
+| Flutter | Every Android version that Flutter supports, because Flutter brings its own TLS |
+
+Your app can still support older phones. There the SDK does no harm, but nothing reaches Monoid, so those people are
+missing from your reports.
 
 ## iOS
 
@@ -167,8 +178,9 @@ Monoid.start('mnd_app_…', { device: Device })
 With a router, report the route's pattern: `Monoid.screen(routeName('/user/:id'))` is reported as `/user/*`. The web
 view sends its own `User-Agent`, which Monoid neither reads nor keeps.
 
-On Android the package works with the oldest web view Capacitor supports, Chrome 60. Your own code has
-to work there too, so tell your bundler: `--target=chrome60` with esbuild.
+On Android the package reports from web views with Chrome 70 or later. It also loads in the oldest one Capacitor
+supports, Chrome 60, without reporting. Your own code has to work there too, so tell your bundler:
+`--target=chrome60` with esbuild.
 
 In a browser neither package starts. For a website, use Monoid's tracker.
 

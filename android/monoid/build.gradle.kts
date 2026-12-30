@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "website.monoid"
     compileSdk = 36
+    // Reports need Android 10 (API 29), the first with TLS 1.3. Lower here, so that an app for older phones can add it.
     defaultConfig { minSdk = 23 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
