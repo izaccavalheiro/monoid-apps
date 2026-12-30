@@ -8,8 +8,8 @@
     "check": "tsc --noEmit"
   },
   "dependencies": {
-    "@monoid/app-core": "file:../../js/app-core",
-    "@monoid/react-native": "file:../../js/react-native",
+    "@monoid-analytics/app-core": "file:../../js/app-core",
+    "@monoid-analytics/react-native": "file:../../js/react-native",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "^58.1.5",
     "expo-application": "~58.1.2",

@@ -1,4 +1,4 @@
-import type { AppDetails, Bytes, KeyValueStorage, Options as CoreOptions, Platform } from '@monoid/app-core'
+import type { AppDetails, Bytes, KeyValueStorage, Options as CoreOptions, Platform } from '@monoid-analytics/app-core'
 
 export const SDK = 'react-native/0.1.0'
 

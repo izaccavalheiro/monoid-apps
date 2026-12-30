@@ -1,6 +1,6 @@
 import { Device } from '@capacitor/device'
 import { Preferences } from '@capacitor/preferences'
-import { Monoid, routeName } from '@monoid/capacitor'
+import { Monoid, routeName } from '@monoid-analytics/capacitor'
 
 // Put the key of an app of yours here. The endpoint is only for a server on this computer.
 const KEY = 'mnd_app_00000000000000000000000000000000'
