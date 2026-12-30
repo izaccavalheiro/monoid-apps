@@ -1,5 +1,5 @@
 {
-  "name": "@monoid/app-core",
+  "name": "@monoid-analytics/app-core",
   "version": "0.1.0",
   "private": true,
   "description": "The part that Monoid's app SDKs share: queue, sessions and protocol",

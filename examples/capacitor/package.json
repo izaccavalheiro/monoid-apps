@@ -10,8 +10,8 @@
     "@capacitor/core": "^9.2.1",
     "@capacitor/device": "^9.0.3",
     "@capacitor/preferences": "^9.0.3",
-    "@monoid/app-core": "file:../../js/app-core",
-    "@monoid/capacitor": "file:../../js/capacitor"
+    "@monoid-analytics/app-core": "file:../../js/app-core",
+    "@monoid-analytics/capacitor": "file:../../js/capacitor"
   },
   "devDependencies": {
     "@capacitor/android": "^9.2.1",

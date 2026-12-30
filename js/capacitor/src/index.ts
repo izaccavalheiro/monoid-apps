@@ -1,6 +1,6 @@
 import { App } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
-import { createMonoid, routeName } from '@monoid/app-core'
+import { createMonoid, routeName } from '@monoid-analytics/app-core'
 import { platform, type Options } from './platform.ts'
 
 export type { Options, PreferencesPlugin } from './platform.ts'

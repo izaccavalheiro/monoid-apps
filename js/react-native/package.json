@@ -1,5 +1,5 @@
 {
-  "name": "@monoid/react-native",
+  "name": "@monoid-analytics/react-native",
   "version": "0.1.0",
   "private": true,
   "description": "Privacy-first analytics for React Native apps, by Monoid",
@@ -24,7 +24,7 @@
     "dist/**/*.d.ts"
   ],
   "dependencies": {
-    "@monoid/app-core": "0.1.0"
+    "@monoid-analytics/app-core": "0.1.0"
   },
   "peerDependencies": {
     "react-native": ">=0.79"

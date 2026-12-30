@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { Monoid, routeName } from '@monoid/react-native'
+import { Monoid, routeName } from '@monoid-analytics/react-native'
 import * as Application from 'expo-application'
 import { getRandomValues } from 'expo-crypto'
 import { Pressable, StyleSheet, Text, View } from 'react-native'

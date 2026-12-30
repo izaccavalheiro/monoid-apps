@@ -1,4 +1,4 @@
-import type { KeyValueStorage, Options as CoreOptions, Platform } from '@monoid/app-core'
+import type { KeyValueStorage, Options as CoreOptions, Platform } from '@monoid-analytics/app-core'
 
 export const SDK = 'capacitor/0.1.0'
 

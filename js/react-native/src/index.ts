@@ -1,8 +1,8 @@
-import { createMonoid, routeName } from '@monoid/app-core'
+import { createMonoid, routeName } from '@monoid-analytics/app-core'
 import { AppState, Dimensions, Platform } from 'react-native'
 import { navigationTracker, platform, type Options } from './platform.ts'
 
-export type { KeyValueStorage } from '@monoid/app-core'
+export type { KeyValueStorage } from '@monoid-analytics/app-core'
 export type { Options } from './platform.ts'
 export { routeName }
 

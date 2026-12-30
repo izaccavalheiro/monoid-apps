@@ -108,7 +108,7 @@ The library adds no other library and only the `INTERNET` permission. `debug` wr
 The package is not on npm yet. Start it once, outside your components, with the key from your app's dashboard:
 
 ```ts
-import { Monoid } from '@monoid/react-native'
+import { Monoid } from '@monoid-analytics/react-native'
 import * as Application from 'expo-application'
 import { getRandomValues } from 'expo-crypto'
 
@@ -152,7 +152,7 @@ useEffect(() => Monoid.screen(name), [name])
 The package is not on npm yet. It needs `@capacitor/app`. Start it once, when your web app loads:
 
 ```ts
-import { Monoid } from '@monoid/capacitor'
+import { Monoid } from '@monoid-analytics/capacitor'
 import { Device } from '@capacitor/device'
 
 Monoid.start('mnd_app_…', { device: Device })
