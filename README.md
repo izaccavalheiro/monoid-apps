@@ -276,6 +276,8 @@ cd flutter && flutter analyze && flutter test
 
 Example apps are in `examples/` (Swift, Kotlin, React Native, Capacitor) and `flutter/example`.
 
+[Releasing the SDKs](docs/releasing.md) has the steps to publish them.
+
 ## License
 
 [MIT](LICENSE)

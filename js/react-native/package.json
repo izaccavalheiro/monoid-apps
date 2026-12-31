@@ -1,13 +1,27 @@
 {
   "name": "@monoid-analytics/react-native",
   "version": "0.1.0",
-  "private": true,
   "description": "Privacy-first analytics for React Native apps, by Monoid",
+  "keywords": [
+    "react-native",
+    "expo",
+    "analytics",
+    "mobile-analytics",
+    "privacy"
+  ],
+  "homepage": "https://github.com/izaccavalheiro/monoid-apps#react-native",
+  "bugs": "https://github.com/izaccavalheiro/monoid-apps/issues",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/izaccavalheiro/monoid-apps.git",
     "directory": "js/react-native"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "prepublishOnly": "cd .. && npm run check"
   },
   "type": "module",
   "sideEffects": false,

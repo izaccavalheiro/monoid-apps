@@ -1,13 +1,24 @@
 {
   "name": "@monoid-analytics/app-core",
   "version": "0.1.0",
-  "private": true,
   "description": "The part that Monoid's app SDKs share: queue, sessions and protocol",
+  "keywords": [
+    "analytics",
+    "privacy"
+  ],
+  "homepage": "https://github.com/izaccavalheiro/monoid-apps",
+  "bugs": "https://github.com/izaccavalheiro/monoid-apps/issues",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/izaccavalheiro/monoid-apps.git",
     "directory": "js/app-core"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "prepublishOnly": "cd .. && npm run check"
   },
   "type": "module",
   "sideEffects": false,
